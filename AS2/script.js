@@ -40,14 +40,14 @@ function PxToVw(px)
 }
 
 document.addEventListener("keydown", (event) => {
-    if(event.key === "ArrowLeft")
+    /*if(event.key === "ArrowLeft")
     {
         totalTrack -= 1;
     }
     if(event.key === "ArrowRight")
     {
         totalTrack += 1;
-    }
+    }*/
     if (event.key === " ")
     {
         
