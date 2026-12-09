@@ -11,6 +11,7 @@ console.log(totalWidth);
 let rarityChances = [8, 12, 20, 25, 100];
 let rarityColors = ["yellow", "red", "rgb(176, 95, 238)", "purple", "darkblue"];
 let images = [["images/aadLegendary1.webp"],["images/aadMythic1.webp"],["images/aadEpic1.webp"],["images/aadRare1.webp"],["images/aadCommon.png"]];
+let shineImage = "images/shine.png";
 
 function getRandomInt(min, max)
 {
@@ -39,14 +40,15 @@ function PxToVw(px)
 }
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") {
+    if(event.key === "ArrowLeft")
+    {
         totalTrack -= 1;
-    } 
-    else if (event.key === "ArrowRight") {
+    }
+    if(event.key === "ArrowRight")
+    {
         totalTrack += 1;
     }
-    
-    else if (event.key === " ")
+    if (event.key === " ")
     {
         
         if(done)
@@ -76,6 +78,16 @@ document.addEventListener("mousedown", (event) => {
 function chooseImage(element)
 {
     let random = getRandomInt(1,100);
+    let randomShiny = getRandomInt(1, 100);
+    if(randomShiny <= 2)
+    {
+        randomShiny = 0;
+        console.log("hiii");
+    }
+    else
+    {
+        randomShiny = 101;
+    }
     let rarity = "grey";
     let image = "";
     for (let i = 0; i <= rarityChances.length; i++)
@@ -90,9 +102,22 @@ function chooseImage(element)
                 const img = document.createElement("img");
                 img.src = imageSource;
                 img.classList = "caseImage";
+                if(randomShiny == 0)
+                {
+                    console.log("shined");
+                    const shine = document.createElement("img");
+                    shine.src = shineImage;
+                    element.append(shine);
+                    shine.style.width = "300px";
+                    shine.style.position = "absolute";
+                    shine.style.top = "0px";
+                    shine.style.right = "0px";
+                }
+                
                 element.append(img);
                 element.dataset.imageSrc = imageSource;
                 element.dataset.rarityColor = rarity;
+                element.dataset.shine = randomShiny;
             }
             break;
         }
@@ -114,6 +139,7 @@ function setUp()
         //casea.dataset.id = gap + casea.offsetWidth;
         casea.dataset.id = i;
         casea.dataset.imageSrc = "";
+        casea.dataset.done = "0";
     }
     document.querySelectorAll(".case").forEach(element => {
         //element.dataset.left = String(((Number(element.dataset.id) * PxToVw(element.offsetWidth)) * PxToVw(caseWidth)));
@@ -131,7 +157,6 @@ function frame()
     {
         velX = 5;
         done = true;
-        console.log(done);
         velX = 0;
         const display = document.createElement("div");
         display.classList = "displayCase";
@@ -144,6 +169,17 @@ function frame()
             {
                 imageSource = element.dataset.imageSrc;
                 display.style.backgroundColor = element.dataset.rarityColor;
+                if(element.dataset.shine == 0)
+                {
+
+                    const shine = document.createElement("img");
+                    shine.src = shineImage;
+                    display.append(shine);
+                    shine.style.width = "500px";
+                    shine.style.position = "absolute";
+                    shine.style.top = "-150px";
+                    shine.style.right = "-200px";
+                }
             }
         });
         image.src = imageSource;
@@ -156,23 +192,29 @@ function frame()
     {
         totalTrack += velX;
         velX -= 0.05;
-        console.log("=========================");
-        console.log(PxToVw(caseWidth)/2);
+
         document.querySelectorAll(".case").forEach(element => {     
             let left = Number(element.dataset.left) + totalTrack;
             left = (left % totalWidth) - PxToVw(caseWidth/2);
             element.style.left = left + "vw";
-            console.log(Math.abs(50 - (left)));
             if(left > 100 + PxToVw(caseWidth/2))
             {
-                chooseImage(element);
+                if(element.dataset.done == "0")
+                {
+                    chooseImage(element);
+                    element.dataset.done = "1";
+                }
+            }
+            else if(left <= (0 + PxToVw(caseWidth/2)))
+            {
+                console.log("hi");
+                element.dataset.done = "0";
             }
             /*let distance = 100-(Math.abs(50 - (element.dataset.left)));
             let va1 = 0.5*distance;
             let va2 = 0.25*distance;
             element.style.height = `calc(clamp(${va2}vh, ${va2}vw, ${va1}vh) - 6px)`*/
         });
-        console.log("=========================");
     }
     requestAnimationFrame(frame);
 }
