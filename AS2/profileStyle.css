@@ -1,0 +1,36 @@
+#screen
+{
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: grey;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    padding: 50px;
+}
+
+#homeButton
+{
+    position: absolute;
+    top: 7vh;
+    right: 7vh;
+    background-color: white;
+    height: 10vh;
+    width: 10vh;
+    z-index: 100;
+    border-radius: 50%;
+    transition: height 0.2s ease, width 0.2s ease ;
+    transform: translate(+50%, -50%);
+}
+
+#profileButton:hover
+{
+    width: 12vh;
+    height: 12vh;
+}
+
+body
+{
+    overflow: hidden;
+}
