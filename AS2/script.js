@@ -1,15 +1,75 @@
-let velX = 5;
+let zoomMultiplier = 1.5;
+let velX = 10;
 let totalTrack = 0;
 let done = false;
 let caseWidth = VhToPx(20 * 1.5);
 let totalScreens = Math.ceil(100/PxToVw(caseWidth)) + 1;
 //let totalWidth = VhToVw(150);
-let totalWidth = PxToVw(caseWidth * totalScreens);
-console.log(totalWidth);
+let totalWidth = PxToVw((caseWidth) * totalScreens);
+let zoomTotal = totalWidth*zoomMultiplier;
+let zoomWidth = (caseWidth)*zoomMultiplier;
+let zoomTrack = 0;
+
+
+
+function getStorage(name)
+{
+    return localStorage.getItem(name);
+}
+function setStorage(name, value)
+{
+    localStorage.setItem(name, value);
+}
+function changeStorage(name, value)
+{
+    setStorage(name, Number(getStorage(name)) + value);
+}
+
+if(localStorage.getItem("rolls") == null)
+{
+    localStorage.setItem("rolls", 0);
+}
+if(localStorage.getItem("darkblue") == null)
+{
+    localStorage.setItem("darkblue", 0);
+}
+if(localStorage.getItem("pink") == null)
+{
+    localStorage.setItem("pink", 0);
+}
+if(localStorage.getItem("purple") == null)
+{
+    localStorage.setItem("purple", 0);
+}
+if(localStorage.getItem("red") == null){localStorage.setItem("red", 0);}
+if(localStorage.getItem("yellow") == null){localStorage.setItem("yellow", 0);}
+
+if(localStorage.getItem("darkblue shiny") == null){localStorage.setItem("darkblue shiny", 0);}
+if(localStorage.getItem("pink shiny") == null){localStorage.setItem("pink shiny", 0);}
+if(localStorage.getItem("purple shiny") == null){localStorage.setItem("purple shiny", 0);}
+if(localStorage.getItem("red shiny") == null){localStorage.setItem("red shiny", 0);}
+if(localStorage.getItem("yellow shiny") == null){localStorage.setItem("yellow shiny", 0);}
+
+
+
+
+
+
+function setGlobalPosition(element, globalX, globalY) {
+    element.style.position = 'absolute';
+    
+    // Find the parent container that is trapping the element
+    const parent = element.offsetParent || document.body;
+    const parentRect = parent.getBoundingClientRect();
+    // Subtract the parent's position from your desired global position
+    element.style.left = (globalX - parentRect.left) + 'px';
+    element.style.top = (globalY - parentRect.top) + 'px';
+}
+
 //legendary, mythic, epic, rare, common
 //rarityChances = [35, 25, 20, 12, 8];
-let rarityChances = [8, 12, 20, 25, 100];
-let rarityColors = ["yellow", "red", "rgb(176, 95, 238)", "purple", "darkblue"];
+let rarityChances = [4, 12, 24, 44, 100];
+let rarityColors = ["yellow", "red", "pink", "purple", "darkblue"];
 let images = [["images/aadLegendary1.webp"],["images/aadMythic1.webp"],["images/aadEpic1.webp"],["images/aadRare1.webp"],["images/aadCommon.png"]];
 let shineImage = "images/shine.png";
 
@@ -40,26 +100,24 @@ function PxToVw(px)
 }
 
 document.addEventListener("keydown", (event) => {
-    /*if(event.key === "ArrowLeft")
+    if(event.key === "ArrowLeft")
     {
         totalTrack -= 1;
     }
     if(event.key === "ArrowRight")
     {
         totalTrack += 1;
-    }*/
+    }
     if (event.key === " ")
     {
         
         if(done)
         {
             document.querySelector(".displayCase").remove();
-            console.log(done);
             done = false;
-            velX = 15;
+            velX = 10;
         }
     }
-    console.log(event.key);
 });
 
 document.addEventListener("mousedown", (event) => {
@@ -68,9 +126,8 @@ document.addEventListener("mousedown", (event) => {
     if(done)
     {
         document.querySelector(".displayCase").remove();
-        console.log(done);
         done = false;
-        velX = 15;
+        velX = 10;
     }
 });
 
@@ -82,7 +139,6 @@ function chooseImage(element)
     if(randomShiny <= 2)
     {
         randomShiny = 0;
-        console.log("hiii");
     }
     else
     {
@@ -104,7 +160,6 @@ function chooseImage(element)
                 img.classList = "caseImage";
                 if(randomShiny == 0)
                 {
-                    console.log("shined");
                     const shine = document.createElement("img");
                     shine.src = shineImage;
                     element.append(shine);
@@ -118,6 +173,30 @@ function chooseImage(element)
                 element.dataset.imageSrc = imageSource;
                 element.dataset.rarityColor = rarity;
                 element.dataset.shine = randomShiny;
+                document.querySelectorAll(".zoomObject").forEach(zoomObject => {
+                    if(zoomObject.dataset.id == element.dataset.id)
+                    {
+                        zoomObject.innerHTML = "";
+                        zoomObject.style.backgroundColor = rarity;
+                        const zoomImg = document.createElement("img");
+                        zoomImg.src = imageSource;
+                        zoomImg.classList = "zoomImage";
+                        zoomObject.append(zoomImg);
+                        if(randomShiny == 0)
+                        {
+                            console.log("hii");
+                            const zoomShine = document.createElement("img");
+                            zoomShine.classList = "zoomShine";
+                            zoomShine.src = shineImage;
+                            zoomObject.append(zoomShine);
+                            zoomShine.style.width = "390px";
+                            zoomShine.style.position = "absolute";
+                            zoomShine.style.top = "0px";
+                            zoomShine.style.right = "0px";
+                        }
+                        
+                    }
+                });
             }
             break;
         }
@@ -140,7 +219,25 @@ function setUp()
         casea.dataset.id = i;
         casea.dataset.imageSrc = "";
         casea.dataset.done = "0";
+
+        const zooma = document.createElement("div");
+        zooma.classList = "zoomObject";
+        const zoomContainer = document.getElementById("zoom");
+        zoomContainer.append(zooma);
+        /*gap = (window.innerWidth / casea.offsetWidth) - Math.round(window.innerWidth / casea.offsetWidth);
+        gap = casea.offsetWidth * gap/5;*/
+        //casea.dataset.id = gap + casea.offsetWidth;
+        zooma.dataset.id = i;
+        zooma.dataset.imageSrc = "";
+        zooma.dataset.done = "0";
     }
+    
+
+    document.querySelectorAll(".zoomObject").forEach(element => {
+        //element.dataset.left = String(((Number(element.dataset.id) * PxToVw(element.offsetWidth)) * PxToVw(caseWidth)));
+        //+ PxToVw(element.offsetWidth/2));
+        element.dataset.left = String(Number(element.dataset.id - 1) * PxToVw(zoomWidth));
+    });
     document.querySelectorAll(".case").forEach(element => {
         //element.dataset.left = String(((Number(element.dataset.id) * PxToVw(element.offsetWidth)) * PxToVw(caseWidth)));
         //+ PxToVw(element.offsetWidth/2));
@@ -155,7 +252,6 @@ function frame()
     
     if(velX < 0)
     {
-        velX = 5;
         done = true;
         velX = 0;
         const display = document.createElement("div");
@@ -179,7 +275,12 @@ function frame()
                     shine.style.position = "absolute";
                     shine.style.top = "-150px";
                     shine.style.right = "-200px";
+                    changeStorage(String(element.dataset.rarityColor) + " shiny", 1);
+                    
                 }
+                localStorage.setItem("rolls", Number(localStorage.getItem("rolls")) + 1);
+                changeStorage(element.dataset.rarityColor, 1);
+                console.log(element.dataset.rarityColor);
             }
         });
         image.src = imageSource;
@@ -191,6 +292,7 @@ function frame()
     if(!done)
     {
         totalTrack += velX;
+        zoomTrack += velX * zoomMultiplier;
         velX -= 0.05;
 
         document.querySelectorAll(".case").forEach(element => {     
@@ -207,9 +309,18 @@ function frame()
             }
             else if(left <= (0 + PxToVw(caseWidth/2)))
             {
-                console.log("hi");
                 element.dataset.done = "0";
             }
+            /*let distance = 100-(Math.abs(50 - (element.dataset.left)));
+            let va1 = 0.5*distance;
+            let va2 = 0.25*distance;
+            element.style.height = `calc(clamp(${va2}vh, ${va2}vw, ${va1}vh) - 6px)`*/
+        });
+
+        document.querySelectorAll(".zoomObject").forEach(element => {   
+            let left = (Number((element.dataset.left)) + zoomTrack);
+            left = (left % (zoomTotal)) - PxToVw(zoomWidth/2);
+            setGlobalPosition(element, VwToPx(left), window.innerHeight/2);
             /*let distance = 100-(Math.abs(50 - (element.dataset.left)));
             let va1 = 0.5*distance;
             let va2 = 0.25*distance;
