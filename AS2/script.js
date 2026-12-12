@@ -2,19 +2,20 @@ let zoomMultiplier = 1.5;
 let velX = 10;
 let totalTrack = 0;
 let done = false;
-let caseWidth = VhToPx(20 * 1.5);
+let caseWidth = VhToPx(20 * 1.5);   
 let totalScreens = Math.ceil(100/PxToVw(caseWidth)) + 1;
 //let totalWidth = VhToVw(150);
 let totalWidth = PxToVw((caseWidth) * totalScreens);
 let zoomTotal = totalWidth*zoomMultiplier;
 let zoomWidth = (caseWidth)*zoomMultiplier;
 let zoomTrack = 0;
+let lefts = [];
 
 
 
 function getStorage(name)
 {
-    return localStorage.getItem(name);
+    return localStorage.getItem(name); 
 }
 function setStorage(name, value)
 {
@@ -100,14 +101,14 @@ function PxToVw(px)
 }
 
 document.addEventListener("keydown", (event) => {
-    if(event.key === "ArrowLeft")
+    /*if(event.key === "ArrowLeft")
     {
         totalTrack -= 1;
     }
     if(event.key === "ArrowRight")
     {
         totalTrack += 1;
-    }
+    }*/
     if (event.key === " ")
     {
         
@@ -128,6 +129,19 @@ document.addEventListener("mousedown", (event) => {
         document.querySelector(".displayCase").remove();
         done = false;
         velX = 10;
+    }
+});
+
+document.addEventListener("mousemove", (event) => {
+    if(done)
+    {
+        const displayCase = document.querySelector(".displayCase");
+        //display.style.transform = "translate: (-100%, -50%)";
+        displayCase.style.transform = "translate(-50%, -50%)";
+        displayCase.style.transform = displayCase.style.transform + `rotateY(${(event.clientX-window.innerWidth/2)/10}deg)`;
+        displayCase.style.transform = displayCase.style.transform + `rotateX(${(event.clientY-window.innerHeight/2)/(-10)}deg)`;
+
+        console.log(displayCase.style.transform);
     }
 });
 
@@ -184,7 +198,6 @@ function chooseImage(element)
                         zoomObject.append(zoomImg);
                         if(randomShiny == 0)
                         {
-                            console.log("hii");
                             const zoomShine = document.createElement("img");
                             zoomShine.classList = "zoomShine";
                             zoomShine.src = shineImage;
@@ -236,7 +249,7 @@ function setUp()
     document.querySelectorAll(".zoomObject").forEach(element => {
         //element.dataset.left = String(((Number(element.dataset.id) * PxToVw(element.offsetWidth)) * PxToVw(caseWidth)));
         //+ PxToVw(element.offsetWidth/2));
-        element.dataset.left = String(Number(element.dataset.id - 1) * PxToVw(zoomWidth));
+        element.dataset.left = String(Number(element.dataset.id - 0) * PxToVw(zoomWidth));
     });
     document.querySelectorAll(".case").forEach(element => {
         //element.dataset.left = String(((Number(element.dataset.id) * PxToVw(element.offsetWidth)) * PxToVw(caseWidth)));
@@ -244,6 +257,7 @@ function setUp()
         chooseImage(element);
         element.dataset.left = String(Number(element.dataset.id) * PxToVw(caseWidth));
         element.dataset.rarityColor = "";
+        lefts.push(Number(element.dataset.left) + (caseWidth/2) - (window.innerWidth/2));
     });
 }
 
@@ -292,12 +306,13 @@ function frame()
     if(!done)
     {
         totalTrack += velX;
-        zoomTrack += velX * zoomMultiplier;
+        zoomTrack = totalTrack * zoomMultiplier;
         velX -= 0.05;
 
         document.querySelectorAll(".case").forEach(element => {     
             let left = Number(element.dataset.left) + totalTrack;
             left = (left % totalWidth) - PxToVw(caseWidth/2);
+            lefts[element.dataset.id] = element.getBoundingClientRect().left + caseWidth/2 - window.innerWidth/2;
             element.style.left = left + "vw";
             if(left > 100 + PxToVw(caseWidth/2))
             {
@@ -318,9 +333,11 @@ function frame()
         });
 
         document.querySelectorAll(".zoomObject").forEach(element => {   
-            let left = (Number((element.dataset.left)) + zoomTrack);
-            left = (left % (zoomTotal)) - PxToVw(zoomWidth/2);
-            setGlobalPosition(element, VwToPx(left), window.innerHeight/2);
+            //let left = (Number((element.dataset.left)) + zoomTrack);
+            //left = (left % (zoomTotal)) - PxToVw(zoomWidth/2);
+            let left = (lefts[(element.dataset.id)] - zoomWidth/2) * zoomMultiplier + zoomWidth + window.innerWidth/2 - 6;
+            //left = (left % (zoomTotal)) - PxToVw(zoomWidth/2);
+            setGlobalPosition(element, left, window.innerHeight/2);
             /*let distance = 100-(Math.abs(50 - (element.dataset.left)));
             let va1 = 0.5*distance;
             let va2 = 0.25*distance;
