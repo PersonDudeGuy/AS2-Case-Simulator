@@ -71,7 +71,7 @@ function setGlobalPosition(element, globalX, globalY) {
 //rarityChances = [35, 25, 20, 12, 8];
 let rarityChances = [4, 12, 24, 44, 100];
 let rarityColors = ["yellow", "red", "pink", "purple", "darkblue"];
-let images = [["images/aadLegendary1.webp"],["images/aadMythic1.webp"],["images/aadEpic1.webp"],["images/aadRare1.webp"],["images/aadCommon.png"]];
+let images = [["images/aadLegendary1.webp"],["images/aadMythic1.webp", "images/aadMythic2.png"],["images/aadEpic1.webp"],["images/aadRare1.webp", "images/aadRare2.webp"],["images/aadCommon1.png", "images/aadCommon2.webp"]];
 let shineImage = "images/shine.png";
 
 function getRandomInt(min, max)
